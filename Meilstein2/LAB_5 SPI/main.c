@@ -1,0 +1,71 @@
+#include <msp430.h>
+#include "halGeneral.h"
+#include "halGPIO.h"
+#include "halTimerA1.h"
+#include "driverGeneral.h"
+#include "driverAktorik.h"
+#include "halUSCIB1.h"
+#include "halUSCIA0.h"
+#include "halUSCIB0.h"
+
+//static const unsigned char uartSync[] = {'A', 'B'};
+//static unsigned char uartRxFrame[4];
+
+void main(void)
+{
+
+    P8DIR |= LCD_BL;
+
+    halInit();
+
+
+    //driverInit();
+    //halUSCIA0Start(uartSync, 2, 4);
+
+    //SPI
+
+    //LCD_Data.TxData.Data[0] = 0xA5;
+    //LCD_Data.TxData.Data[1] = 0x3C;
+    //LCD_Data.TxData.len = 2;
+
+    // I2C
+    const unsigned char i2cTxData[] = {0x01, 0x02};
+    unsigned char i2cRxData[2] = {0};
+    unsigned char i2cStarted = 0;
+
+    if (!i2cStarted && !halI2CBusy()) {
+            if (halI2CWriteRead(
+                    0x48,
+                    i2cTxData,
+                    sizeof(i2cTxData),
+                    i2cRxData,
+                    sizeof(i2cRxData))) {
+
+                i2cStarted = 1;
+            }
+        }
+
+    //UART
+
+    static unsigned char uartMessage[] = "Hello from MSP430\r\n";
+
+    while (1)
+    {
+
+        /*if (halUSCIA0RxComplete())
+        {
+            halUSCIA0GetFrame(uartRxFrame);
+        }
+
+
+        if (LCD_Data.Status.B.TxSuc == 1)
+        {
+            halUSCIB1Transmit();
+        }
+
+        if (!halUSCIA0TxBusy())
+        {
+            halUSCIA0Send(uartMessage, sizeof(uartMessage) - 1);
+        }*/
+    }
+}

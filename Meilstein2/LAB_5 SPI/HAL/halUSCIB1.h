@@ -1,0 +1,33 @@
+#ifndef HAL_HALUSCIB1_H_
+#define HAL_HALUSCIB1_H_
+
+#define SPI_FREQU 100000
+
+typedef struct {
+    union {
+        unsigned char R;
+        struct {
+            unsigned char TxSuc:1;      // 1 = Übertragung abgeschlossen
+            unsigned char dummy:7;
+        } B;
+    } Status;
+
+    struct {
+        unsigned char len;              // Anzahl zu übertragender Bytes
+        unsigned char cnt;              // aktueller Index
+        unsigned char Data[256];        // Tx-Array
+    } TxData;
+
+    struct {
+        unsigned char len;              // Anzahl empfangener Bytes
+        unsigned char Data;             // zuletzt empfangenes Byte
+    } RxData;
+
+} USCIB1_SPICom;
+
+extern volatile USCIB1_SPICom LCD_Data;
+
+void halUSCIB1Init(void);
+void halUSCIB1Transmit(void);
+
+#endif /* HAL_HALUSCIB1_H_ */
