@@ -1,5 +1,6 @@
 #include "driverGeneral.h"
 #include "driverAktorik.h"
+#include "driverSensors.h"
 
 void driverInit(void)
 {

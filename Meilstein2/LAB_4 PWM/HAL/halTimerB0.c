@@ -7,7 +7,7 @@ void halTimerB0Init(void)
 {
     TB0EX0 = TBIDEX_4;
 
-    TB0CCR0 = (SMCLK_FREQU / (4 * 5 * TIMERB0_ISR_FREQU)) - 1; // 31249
+    TB0CCR0 = TIMERB0_PERIOD; // 31249
 
     TB0CCTL0 = CCIE;
 

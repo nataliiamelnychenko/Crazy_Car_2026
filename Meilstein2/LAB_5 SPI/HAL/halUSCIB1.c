@@ -10,6 +10,9 @@ void halUSCIB1Init(void)
 {
     unsigned int brScaler = SMCLK_FREQU / SPI_FREQU;
 
+    // Chip Select im Ruhezustand inaktiv (HIGH)
+    CS_HIGH;
+
     // USCI in Software-Reset setzen
     UCB1CTL1 |= UCSWRST;
 
@@ -66,6 +69,11 @@ void halUSCIB1Transmit(void)
     UCB1TXBUF = LCD_Data.TxData.Data[LCD_Data.TxData.cnt];
 
 
+}
+
+unsigned char halUSCIB1Busy(void)
+{
+    return (LCD_Data.Status.B.TxSuc == 0) ? 1 : 0;
 }
 
 #pragma vector = USCI_B1_VECTOR
