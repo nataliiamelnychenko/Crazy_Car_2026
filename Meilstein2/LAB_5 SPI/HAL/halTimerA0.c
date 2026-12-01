@@ -1,6 +1,8 @@
 #include <msp430.h>
 #include "halTimerA0.h"
 
+#define RPM_WINDOW_TICKS 3905
+
 volatile unsigned int edgeCount = 0;
 volatile unsigned int edgeCountSnapshot = 0;
 volatile unsigned long totalEdgeCount = 0;
@@ -26,7 +28,7 @@ void halTimerA0Init(void)
     // Capture auf beide Flanken
     TA0CCTL2 = CM_3 | CCIS_0 | SCS | CAP | CCIE;
 
-    // Timer starten: SMCLK / 8 (ID) / 8 (TAIDEX) = SMCLK / 64, Up Mode
+    // Timer starten: SMCLK / 8, Up Mode
     TA0CTL = TASSEL_2 | ID_3 | MC_1 | TACLR;
 }
 
