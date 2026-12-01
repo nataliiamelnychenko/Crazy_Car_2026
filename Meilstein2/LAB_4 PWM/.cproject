@@ -55,6 +55,7 @@
 									<listOptionValue builtIn="false" value="${PROJECT_ROOT}/test"/>
 									<listOptionValue builtIn="false" value="${PROJECT_ROOT}/test/unity"/>
 									<listOptionValue builtIn="false" value="${PROJECT_ROOT}/test/tstHAL"/>
+									<listOptionValue builtIn="false" value="${PROJECT_ROOT}/test/tstDL"/>
 									<listOptionValue builtIn="false" value="${PROJECT_ROOT}/HAL"/>
 									<listOptionValue builtIn="false" value="${PROJECT_ROOT}"/>
 									<listOptionValue builtIn="false" value="${CG_TOOL_ROOT}/include"/>
@@ -97,7 +98,7 @@
 						</toolChain>
 					</folderInfo>
 					<sourceEntries>
-						<entry excluding="test" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
+						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
 					</sourceEntries>
 				</configuration>
 			</storageModule>

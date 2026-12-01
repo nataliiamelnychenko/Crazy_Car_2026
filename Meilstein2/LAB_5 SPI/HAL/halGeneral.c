@@ -19,8 +19,8 @@ void halInit(void)
     halGPOInit();
     halUCSInit();
 
-    halUSCIA0Init(57600);    // UART
-    halUSCIB0Init(100000);   // I2C: 100 kHz
+    halUSCIA0Init(UART_BAUDRATE);   // UART
+    halUSCIB0Init(I2C_FREQU);       // I2C: 100 kHz
 
     halUSCIB1Init();
     halTimerB0Init();

@@ -29,5 +29,6 @@ extern volatile USCIB1_SPICom LCD_Data;
 
 void halUSCIB1Init(void);
 void halUSCIB1Transmit(void);
+unsigned char halUSCIB1Busy(void);     // 1 = Uebertragung laeuft
 
 #endif /* HAL_HALUSCIB1_H_ */
