@@ -4,6 +4,27 @@
 #include "halTimerA0.h"
 #include "halUCS.h"
 
+// Feldmasken: aeltere msp430f5335.h kennen TASSEL, MC, ... nicht als Maske.
+// Der Wert mit allen Bits gesetzt (z. B. TASSEL_3) ist genau die Maske.
+#ifndef TASSEL
+#define TASSEL TASSEL_3
+#endif
+#ifndef MC
+#define MC MC_3
+#endif
+#ifndef ID
+#define ID ID_3
+#endif
+#ifndef TAIDEX
+#define TAIDEX TAIDEX_7
+#endif
+#ifndef CM
+#define CM CM_3
+#endif
+#ifndef CCIS
+#define CCIS CCIS_3
+#endif
+
 /*  Messfenster:
  *
  *  Timertakt:     SMCLK / 64 = 2 500 000 Hz / 64 = 39 062,5 Hz

@@ -14,7 +14,7 @@ void halTimerA1Init(void)
     TA1CTL = MC_0 | TACLR;
 
     // Set PWM period to 60 Hz
-    TA1CCR0 = (SMCLK_FREQU / TIMERA1_PWM_FREQU) - 1; //41665
+    TA1CCR0 = TIMERA1_PERIOD;
 
     // Enable Timer A1 period interrupt
     TA1CCTL0 = CCIE;

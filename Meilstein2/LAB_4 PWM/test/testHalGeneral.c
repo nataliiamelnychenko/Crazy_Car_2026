@@ -9,6 +9,8 @@
 #include "unity.h"
 #include "testHalGeneral.h"
 #include "testHalGPIO.h"
+#include "testHalTimerA1.h"
+#include "testHalTimerA0.h"
 
 void setUp(void)    { }
 
@@ -23,6 +25,8 @@ void halInitTest(void)
     UNITY_BEGIN();
 
     testHalGPIORun();
+    testHalTimerA1Run();
+    testHalTimerA0Run();
 
     UNITY_END();
 }

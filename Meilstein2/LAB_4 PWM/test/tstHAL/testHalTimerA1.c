@@ -4,6 +4,24 @@
 #include "halTimerA1.h"
 #include "halUCS.h"
 
+// Feldmasken: aeltere msp430f5335.h kennen TASSEL, MC, ... nicht als Maske.
+// Der Wert mit allen Bits gesetzt (z. B. TASSEL_3) ist genau die Maske.
+#ifndef TASSEL
+#define TASSEL TASSEL_3
+#endif
+#ifndef MC
+#define MC MC_3
+#endif
+#ifndef ID
+#define ID ID_3
+#endif
+#ifndef TAIDEX
+#define TAIDEX TAIDEX_7
+#endif
+#ifndef OUTMOD
+#define OUTMOD OUTMOD_7
+#endif
+
 /*  Erwartete Anzahl PWM-Perioden fuer den Periodenzaehler-Test:
  *
  *  Periodendauer bei 60 Hz:  T = 1 / 60 Hz = 16,67 ms
