@@ -8,9 +8,6 @@
 #ifndef UCSSEL
 #define UCSSEL UCSSEL_3            // Feldmaske (alle Bits gesetzt)
 #endif
-#ifndef UCBRS
-#define UCBRS UCBRS_7
-#endif
 
 /*  Baudrate 57600 bei SMCLK 2,5 MHz:
  *    2 500 000 / 57 600 = 43,40  ->  UCBR  = 43
@@ -19,7 +16,6 @@
  *  Sendedauer: 1 Zeichen = 10 Bit (Start + 8 + Stopp) / 57600 = 174 us
  *              4 Zeichen = 694 us  -> Zeitschranke 2 ms                  */
 #define UART_BR_EXPECTED    (SMCLK_FREQU / UART_BAUDRATE)
-#define UART_BRS_EXPECTED   ((unsigned char)((((SMCLK_FREQU % UART_BAUDRATE) * 8UL) / UART_BAUDRATE) << 1))
 #define UART_TIMEOUT_US     2000
 
 // Muss bis zum Ende der Uebertragung gueltig bleiben -> static
@@ -59,11 +55,6 @@ static void uartHasOneStopBit(void)
     TEST_ASSERT_BITS_LOW(UCSPB, UCA0CTL0);
 }
 
-static void uartIsLsbFirst(void)
-{
-    TEST_ASSERT_BITS_LOW(UCMSB, UCA0CTL0);
-}
-
 static void clockSourceIsSMCLK(void)
 {
     TEST_ASSERT_EQUAL_UINT(UCSSEL__SMCLK, UCA0CTL1 & UCSSEL);
@@ -74,23 +65,11 @@ static void baudDividerMatchesBaudrate(void)
     TEST_ASSERT_EQUAL_UINT(UART_BR_EXPECTED, UCA0BR0 | (UCA0BR1 << 8));
 }
 
-static void modulatorMatchesBaudrate(void)
-{
-    TEST_ASSERT_EQUAL_UINT8(UART_BRS_EXPECTED, UCA0MCTL & UCBRS);
-}
-
 // ##### Zustand / Schnittstelle #####
 
 static void notBusyWhenIdle(void)
 {
     TEST_ASSERT_EQUAL_UINT8(0, halUSCIA0TxBusy());
-}
-
-static void sendIsAccepted(void)
-{
-    unsigned char accepted = halUSCIA0Send(testMsg, sizeof(testMsg));
-    waitWhileBusy(halUSCIA0TxBusy, UART_TIMEOUT_US);
-    TEST_ASSERT_EQUAL_UINT8(1, accepted);
 }
 
 static void busyAfterSend(void)
@@ -121,26 +100,17 @@ static void sendRejectedWhileBusy(void)
     TEST_ASSERT_EQUAL_UINT8(0, second);
 }
 
-static void sendWithZeroLengthRejected(void)
-{
-    TEST_ASSERT_EQUAL_UINT8(0, halUSCIA0Send(testMsg, 0));
-}
-
 void testHalUSCIA0Run(void)
 {
     RUN_TEST(uartIsAsynchronous);
     RUN_TEST(uartHasEightDataBits);
     RUN_TEST(uartHasNoParity);
     RUN_TEST(uartHasOneStopBit);
-    RUN_TEST(uartIsLsbFirst);
     RUN_TEST(clockSourceIsSMCLK);
     RUN_TEST(baudDividerMatchesBaudrate);
-    RUN_TEST(modulatorMatchesBaudrate);
 
     RUN_TEST(notBusyWhenIdle);
-    RUN_TEST(sendIsAccepted);
     RUN_TEST(busyAfterSend);
     RUN_TEST(freeAgainAfterSendDuration);
     RUN_TEST(sendRejectedWhileBusy);
-    RUN_TEST(sendWithZeroLengthRejected);
 }

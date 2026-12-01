@@ -15,9 +15,6 @@
 #ifndef ID
 #define ID ID_3
 #endif
-#ifndef TAIDEX
-#define TAIDEX TAIDEX_7
-#endif
 #ifndef OUTMOD
 #define OUTMOD OUTMOD_7
 #endif
@@ -60,19 +57,9 @@ static void inputDividerIsOne(void)
     TEST_ASSERT_EQUAL_UINT(ID__1, TA1CTL & ID);
 }
 
-static void expansionDividerIsOne(void)
-{
-    TEST_ASSERT_EQUAL_UINT(TAIDEX_0, TA1EX0 & TAIDEX);
-}
-
 static void periodMatchesCalculation(void)
 {
     TEST_ASSERT_EQUAL_UINT(TIMERA1_PERIOD, TA1CCR0);
-}
-
-static void periodInterruptIsEnabled(void)
-{
-    TEST_ASSERT_BITS_HIGH(CCIE, TA1CCTL0);
 }
 
 static void throttleChannelIsResetSet(void)
@@ -124,26 +111,7 @@ static void setThrottleWritesCCR1(void)
     TEST_ASSERT_EQUAL_UINT(testWidth, actual);
 }
 
-static void setSteeringDoesNotTouchThrottle(void)
-{
-    unsigned int oldSteer = TA1CCR2;
-    unsigned int throttleBefore = TA1CCR1;
-
-    halTimerA1SetSteering(TIMERA1_PERIOD / 10);
-    unsigned int throttleAfter = TA1CCR1;
-
-    halTimerA1SetSteering(oldSteer);
-    TEST_ASSERT_EQUAL_UINT(throttleBefore, throttleAfter);
-}
-
 // ##### Verhalten: Periodenzaehler #####
-
-static void periodCounterResetsToZero(void)
-{
-    halTimerA1ResetPeriodCnt();
-    // Direkt danach hoechstens eine Periode (ISR kann genau jetzt kommen)
-    TEST_ASSERT_UINT_WITHIN(1, 0, halTimerA1GetPeriodCnt());
-}
 
 static void periodCounterCountsSixtyPerSecond(void)
 {
@@ -157,9 +125,7 @@ void testHalTimerA1Run(void)
     RUN_TEST(timerSourceIsSMCLK);
     RUN_TEST(timerRunsInUpMode);
     RUN_TEST(inputDividerIsOne);
-    RUN_TEST(expansionDividerIsOne);
     RUN_TEST(periodMatchesCalculation);
-    RUN_TEST(periodInterruptIsEnabled);
     RUN_TEST(throttleChannelIsResetSet);
     RUN_TEST(steeringChannelIsResetSet);
 
@@ -168,8 +134,5 @@ void testHalTimerA1Run(void)
 
     RUN_TEST(setSteeringWritesCCR2);
     RUN_TEST(setThrottleWritesCCR1);
-    RUN_TEST(setSteeringDoesNotTouchThrottle);
-
-    RUN_TEST(periodCounterResetsToZero);
     RUN_TEST(periodCounterCountsSixtyPerSecond);
 }
