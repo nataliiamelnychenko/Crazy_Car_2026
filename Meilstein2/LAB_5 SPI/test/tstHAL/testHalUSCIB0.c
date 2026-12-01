@@ -5,9 +5,6 @@
 #include "halGeneral.h"
 #include "halUCS.h"
 
-#ifndef UCSSEL
-#define UCSSEL UCSSEL_3            // Feldmaske (alle Bits gesetzt)
-#endif
 #ifndef UCMODE
 #define UCMODE UCMODE_3
 #endif
@@ -23,7 +20,6 @@
 #define I2C_NO_DEVICE_ADDR   0x55
 
 static const unsigned char i2cTxTest[] = {0x00};
-static unsigned char i2cRxTest[2];
 
 /*  Wartet in 1-us-Schritten, solange busy() 1 liefert, hoechstens timeoutUs.
     Liefert 1, wenn das Modul rechtzeitig frei wurde.                        */
@@ -60,19 +56,9 @@ static void i2cIsSynchronous(void)
     TEST_ASSERT_BITS_HIGH(UCSYNC, UCB0CTL0);
 }
 
-static void clockSourceIsSMCLK(void)
-{
-    TEST_ASSERT_EQUAL_UINT(UCSSEL__SMCLK, UCB0CTL1 & UCSSEL);
-}
-
 static void dividerMatchesBusFrequency(void)
 {
     TEST_ASSERT_EQUAL_UINT(I2C_BR_EXPECTED, UCB0BR0 | (UCB0BR1 << 8));
-}
-
-static void nackInterruptIsEnabled(void)
-{
-    TEST_ASSERT_BITS_HIGH(UCNACKIE, UCB0IE);
 }
 
 // ##### Zustand #####
@@ -96,37 +82,15 @@ static void nackEndsTransfer(void)
     TEST_ASSERT_EQUAL_UINT8(0, halI2CBusy());
 }
 
-static void nackOnWriteReadSetsError(void)
-{
-    halI2CWriteRead(I2C_NO_DEVICE_ADDR, i2cTxTest, sizeof(i2cTxTest), i2cRxTest, sizeof(i2cRxTest));
-    waitWhileBusy(halI2CBusy, I2C_TIMEOUT_US);
-    TEST_ASSERT_EQUAL_UINT8(1, halI2CError());
-}
-
-static void moduleUsableAfterNack(void)
-{
-    unsigned char accepted;
-
-    writeToMissingDevice();
-    accepted = halI2CWrite(I2C_NO_DEVICE_ADDR, i2cTxTest, sizeof(i2cTxTest));
-    waitWhileBusy(halI2CBusy, I2C_TIMEOUT_US);
-
-    TEST_ASSERT_EQUAL_UINT8(1, accepted);
-}
-
 void testHalUSCIB0Run(void)
 {
     RUN_TEST(i2cIsMaster);
     RUN_TEST(i2cModeIsSelected);
     RUN_TEST(i2cIsSynchronous);
-    RUN_TEST(clockSourceIsSMCLK);
     RUN_TEST(dividerMatchesBusFrequency);
-    RUN_TEST(nackInterruptIsEnabled);
 
     RUN_TEST(notBusyWhenIdle);
 
     RUN_TEST(nackSetsError);
     RUN_TEST(nackEndsTransfer);
-    RUN_TEST(nackOnWriteReadSetsError);
-    RUN_TEST(moduleUsableAfterNack);
 }

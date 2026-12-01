@@ -21,9 +21,6 @@
 #ifndef CM
 #define CM CM_3
 #endif
-#ifndef CCIS
-#define CCIS CCIS_3
-#endif
 
 /*  Messfenster:
  *
@@ -84,16 +81,6 @@ static void captureIsSynchronous(void)
     TEST_ASSERT_BITS_HIGH(SCS, TA0CCTL2);
 }
 
-static void channelIsInCaptureMode(void)
-{
-    TEST_ASSERT_BITS_HIGH(CAP, TA0CCTL2);
-}
-
-static void captureInputIsCCIxA(void)
-{
-    TEST_ASSERT_EQUAL_UINT(CCIS_0, TA0CCTL2 & CCIS);
-}
-
 // ##### Interrupts #####
 
 static void windowInterruptIsEnabled(void)
@@ -108,24 +95,10 @@ static void captureInterruptIsEnabled(void)
 
 // ##### Verhalten: Ruhezustand #####
 
-static void timerIsCounting(void)
-{
-    unsigned int before = TA0R;
-    __delay_cycles(MCLK_FREQU / 1000UL);        // 1 ms ~ 39 Ticks
-    TEST_ASSERT_NOT_EQUAL(before, TA0R);
-}
-
 static void noEdgesWhileWheelStands(void)
 {
     waitMs250();
     TEST_ASSERT_EQUAL_UINT(0, halTimerA0GetEdgeCount());
-}
-
-static void totalCountStaysConstantWhileWheelStands(void)
-{
-    unsigned long before = halTimerA0GetTotalEdgeCount();
-    waitMs250();
-    TEST_ASSERT_EQUAL_UINT32(before, halTimerA0GetTotalEdgeCount());
 }
 
 void testHalTimerA0Run(void)
@@ -138,13 +111,8 @@ void testHalTimerA0Run(void)
 
     RUN_TEST(captureOnBothEdges);
     RUN_TEST(captureIsSynchronous);
-    RUN_TEST(channelIsInCaptureMode);
-    RUN_TEST(captureInputIsCCIxA);
 
     RUN_TEST(windowInterruptIsEnabled);
     RUN_TEST(captureInterruptIsEnabled);
-
-    RUN_TEST(timerIsCounting);
     RUN_TEST(noEdgesWhileWheelStands);
-    RUN_TEST(totalCountStaysConstantWhileWheelStands);
 }

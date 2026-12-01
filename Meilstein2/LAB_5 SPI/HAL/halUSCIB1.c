@@ -10,9 +10,6 @@ void halUSCIB1Init(void)
 {
     unsigned int brScaler = SMCLK_FREQU / SPI_FREQU;
 
-    // Chip Select im Ruhezustand inaktiv (HIGH)
-    CS_HIGH;
-
     // USCI in Software-Reset setzen
     UCB1CTL1 |= UCSWRST;
 
