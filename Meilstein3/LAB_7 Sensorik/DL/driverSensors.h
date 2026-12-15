@@ -20,8 +20,8 @@
  * Solange hier 1/1 steht, zeigt driverSensorsGetBatteryMv() nur die
  * Spannung am Pin (max. 2500 mV), nicht die Akkuspannung.
  */
-#define VBAT_DIVIDER_NUM    1       // TODO: Zaehler   (R1 + R2), z. B. in kOhm
-#define VBAT_DIVIDER_DEN    1       // TODO: Nenner    (R2)
+#define VBAT_DIVIDER_NUM    153     // R1 + R2 = 120k + 33k (Schaltplan Blatt 2)
+#define VBAT_DIVIDER_DEN    33      // R2 = 33k  -> Vollausschlag 2,5 V * 153/33 = 11,59 V
 // Grenze: 4095 * 2500 * VBAT_DIVIDER_NUM muss in 32 Bit passen -> NUM hoechstens ca. 400
 
 #define VBAT_WARN_MV        6600    // darunter: Akku leer, Fahrbetrieb einstellen

@@ -31,19 +31,18 @@
 #define VBAT_MEASURE     BIT3    // P6.3 / A3  Batteriespannung (ueber Spannungsteiler)
 
 // ##### Freigabeleitungen der Sharp-Sensoren (Einheit 7) #####
-// ACHTUNG: Die drei Leitungen liegen laut ADC12.md auf DREI VERSCHIEDENEN Ports.
-// Pins und aktiven Pegel aus dem Schaltplan eintragen und dann SHARP_EN_CONFIGURED
-// auf 1 setzen. Solange 0, fasst halGPOInit() diese Pins nicht an.
-#define SHARP_EN_CONFIGURED   0
-#define SHARP_EN_RIGHT_DIR    P6DIR     // TODO Schaltplan: Port
-#define SHARP_EN_RIGHT_OUT    P6OUT
-#define SHARP_EN_RIGHT_PIN    BIT4      // TODO Schaltplan: Pin
-#define SHARP_EN_LEFT_DIR     P6DIR     // TODO Schaltplan: Port
+// Laut Schaltplan V5.0 (Blatt 3 MCU, Blatt 5 Sensors: Stecker CO6/CO7/CO8 Pin 2)
+// liegen die drei Leitungen auf drei verschiedenen Ports. High = Sensor an.
+#define SHARP_EN_CONFIGURED   1
+#define SHARP_EN_RIGHT_DIR    P9DIR     // P9.7, MCU-Pin 75, DISTANCE_RIGHT_EN
+#define SHARP_EN_RIGHT_OUT    P9OUT
+#define SHARP_EN_RIGHT_PIN    BIT7
+#define SHARP_EN_LEFT_DIR     P6DIR     // P6.4, MCU-Pin 1,  DISTANCE_LEFT_EN
 #define SHARP_EN_LEFT_OUT     P6OUT
-#define SHARP_EN_LEFT_PIN     BIT5      // TODO Schaltplan: Pin
-#define SHARP_EN_FRONT_DIR    P6DIR     // TODO Schaltplan: Port
-#define SHARP_EN_FRONT_OUT    P6OUT
-#define SHARP_EN_FRONT_PIN    BIT6      // TODO Schaltplan: Pin
+#define SHARP_EN_LEFT_PIN     BIT4
+#define SHARP_EN_FRONT_DIR    P3DIR     // P3.7, MCU-Pin 49, DISTANCE_FRONT_EN
+#define SHARP_EN_FRONT_OUT    P3OUT
+#define SHARP_EN_FRONT_PIN    BIT7
 
 // ##### Port 2: XSHUT der ToF-Sensoren (Einheit 7, laut ToF.md) #####
 // XSHUT low = Sensor im Reset (nicht am Bus), high = Sensor laeuft.
