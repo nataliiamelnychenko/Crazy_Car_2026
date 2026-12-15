@@ -1,0 +1,6 @@
+#ifndef TEST_TSTHAL_TESTHALADC12_H_
+#define TEST_TSTHAL_TESTHALADC12_H_
+
+void testHalADC12Run(void);
+
+#endif /* TEST_TSTHAL_TESTHALADC12_H_ */

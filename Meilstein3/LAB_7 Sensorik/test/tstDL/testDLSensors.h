@@ -1,0 +1,6 @@
+#ifndef TEST_TSTDL_TESTDLSENSORS_H_
+#define TEST_TSTDL_TESTDLSENSORS_H_
+
+void testDLSensorsRun(void);
+
+#endif /* TEST_TSTDL_TESTDLSENSORS_H_ */
