@@ -59,9 +59,9 @@ static void clockIdlesHigh(void)                // CPOL = 1
     TEST_ASSERT_BITS_HIGH(UCCKPL, UCB1CTL0);
 }
 
-static void dataCapturedOnFirstEdge(void)       // CPHA = 0  <=>  UCCKPH = 1 beim MSP430
+static void dataCapturedOnFirstEdge(void)       // Phase wie in halUSCIB1.h eingestellt
 {
-    TEST_ASSERT_BITS_HIGH(UCCKPH, UCB1CTL0);
+    TEST_ASSERT_EQUAL_HEX8(LCD_SPI_CKPH, UCB1CTL0 & UCCKPH);
 }
 
 static void dividerMatchesFrequency(void)

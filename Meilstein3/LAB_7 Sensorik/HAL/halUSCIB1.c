@@ -13,8 +13,8 @@ void halUSCIB1Init(void)
     // USCI in Software-Reset setzen
     UCB1CTL1 |= UCSWRST;
 
-    // SPI Master, 8 Bit, MSB first, CPOL = 1, CPHA = 0
-    UCB1CTL0 = UCCKPH | UCCKPL | UCMSB | UCMST | UCSYNC;
+    // SPI Master, 8 Bit, MSB first, CPOL = 1, Phase siehe LCD_SPI_CKPH (halUSCIB1.h)
+    UCB1CTL0 = LCD_SPI_CKPH | UCCKPL | UCMSB | UCMST | UCSYNC;
 
     // SMCLK als Taktquelle auswaehlen
     UCB1CTL1 = UCSSEL__SMCLK | UCSWRST;

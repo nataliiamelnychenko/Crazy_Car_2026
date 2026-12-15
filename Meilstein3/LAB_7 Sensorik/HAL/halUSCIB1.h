@@ -3,6 +3,12 @@
 
 #define SPI_FREQU 100000
 
+// Taktphase fuer das Display (Versuch, Einheit 6):
+// Der ST7565 uebernimmt SI laut Datenblatt an der STEIGENDEN SCL-Flanke.
+// Bei CPOL = 1 (UCCKPL) ist das die zweite Flanke -> UCCKPH = 0.
+// Kurs-Vorgabe war UCCKPH; zum Zuruecksetzen hier "UCCKPH" statt "0" eintragen.
+#define LCD_SPI_CKPH    0
+
 typedef struct {
     union {
         unsigned char R;
