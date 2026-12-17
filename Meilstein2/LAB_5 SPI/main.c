@@ -10,7 +10,7 @@
 
 // Tests: VOR dem ersten Lauf den ESC ausschalten (DL-Tests setzen kurz Vollgas als Pulsbreite).
 // Fuer den Normalbetrieb auskommentieren.
-#define RUN_TESTS
+//#define RUN_TESTS
 
 #ifdef RUN_TESTS
 #include "testHalGeneral.h"
@@ -42,22 +42,10 @@ void main(void)
     //LCD_Data.TxData.Data[1] = 0x3C;
     //LCD_Data.TxData.len = 2;
 
-    // I2C
-    const unsigned char i2cTxData[] = {0x01, 0x02};
-    unsigned char i2cRxData[2] = {0};
-    unsigned char i2cStarted = 0;
-
-    if (!i2cStarted && !halI2CBusy()) {
-            if (halI2CWriteRead(
-                    0x48,
-                    i2cTxData,
-                    sizeof(i2cTxData),
-                    i2cRxData,
-                    sizeof(i2cRxData))) {
-
-                i2cStarted = 1;
-            }
-        }
+    // I2C: Schreib- und Lesezugriff auf Adresse 0x48 (Analog Discovery als I2C-Slave),
+    // zyklisch in der Endlosschleife - so laesst sich jederzeit eine Aufzeichnung starten.
+    static const unsigned char i2cTxData[] = {0x01, 0x02};
+    static unsigned char i2cRxData[2] = {0};
 
     //UART
 
@@ -65,6 +53,12 @@ void main(void)
 
     while (1)
     {
+        if (!halI2CBusy())
+        {
+            halI2CWriteRead(0x48, i2cTxData, sizeof(i2cTxData), i2cRxData, sizeof(i2cRxData));
+        }
+        __delay_cycles(2000000);        // ca. 100 ms bei 20 MHz MCLK
+
 
         /*if (halUSCIA0RxComplete())
         {
