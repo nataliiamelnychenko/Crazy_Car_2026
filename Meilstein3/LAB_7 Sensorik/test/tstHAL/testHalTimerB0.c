@@ -41,14 +41,14 @@ static void expansionDividerIsEight(void)     // Einheit 7: TBIDEX_7 (/8)
     TEST_ASSERT_EQUAL_UINT(TBIDEX__8, TB0EX0 & TBIDEX);
 }
 
-static void compareInterruptIsEnabled(void)
+static void compareInterruptIsDisabled(void)    // Einheit 7: kein CCR0-Interrupt mehr
 {
-    TEST_ASSERT_BITS_HIGH(CCIE, TB0CCTL0);
+    TEST_ASSERT_BITS_LOW(CCIE, TB0CCTL0);
 }
 
 static void compareValueMatchesCalculation(void)
 {
-    TEST_ASSERT_EQUAL_UINT(TimerB0SetDesTime, TB0CCR0);
+    TEST_ASSERT_EQUAL_UINT(TB0_ADC_CCR0, TB0CCR0);
 }
 
 // ##### Einheit 7: Ausloeser fuer den ADC #####
@@ -85,7 +85,7 @@ void testHalTimerB0Run(void)
     RUN_TEST(timerRunsInUpMode);
     RUN_TEST(inputDividerIsEight);
     RUN_TEST(expansionDividerIsEight);
-    RUN_TEST(compareInterruptIsEnabled);
+    RUN_TEST(compareInterruptIsDisabled);
     RUN_TEST(compareValueMatchesCalculation);   // jetzt 324 -> 120 Hz
     RUN_TEST(channel1IsResetSet);
     RUN_TEST(ccr1IsBelowCcr0);

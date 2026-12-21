@@ -42,6 +42,10 @@ void halGPOInit(void)
     P2OUT &= ~(TOF_XSHUT_LEFT | TOF_XSHUT_MID | TOF_XSHUT_RIGHT);
     P2DIR |=  (TOF_XSHUT_LEFT | TOF_XSHUT_MID | TOF_XSHUT_RIGHT);
 
+    // Einheit 7: Messpin fuer das Analog Discovery - Ausgang, LOW
+    P2OUT &= ~MEAS_PIN;
+    P2DIR |=  MEAS_PIN;
+
     // Port Mapping freigeben
     PMAPPWD = 0x2D52;
 
@@ -112,12 +116,12 @@ void halSetLCDReset(bool lcdResetOn)
 
 // ##### XSHUT der ToF-Sensoren #####
 
-void halSetToFXshut(unsigned char xshutPin, bool enable)
+void halToFSetShut(unsigned char xshutPin, unsigned char level)
 {
-    // XSHUT ist aktiv LOW: low = Sensor im Reset, high = Sensor freigegeben.
+    // level == 1 -> Pin HIGH (Sensor laeuft), level == 0 -> Pin LOW (Sensor im Reset).
     // Nur die drei XSHUT-Bits zulassen, damit kein anderer Pin auf Port 2 umschaltet.
     xshutPin &= (TOF_XSHUT_LEFT | TOF_XSHUT_MID | TOF_XSHUT_RIGHT);
 
-    if (enable) P2OUT |=  xshutPin;
-    else        P2OUT &= ~xshutPin;
+    if (level) P2OUT |=  xshutPin;
+    else       P2OUT &= ~xshutPin;
 }
