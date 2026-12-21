@@ -35,6 +35,8 @@
 
 #define TEAM_NAME       "Crazy Car 2026"    // hier euren Teamnamen eintragen
 #define VALUE_COL       42                  // Spalte, ab der die Zahlen stehen (7 Zeichen * 6)
+#define DISPLAY_EVERY   12                  // Display nur jeden 12. Durchlauf (ca. 4 x je Sekunde),
+                                            // sonst flackern die Zahlen zu schnell zum Ablesen
 
 /*
  * Global (nicht lokal in main), damit sie im CCS-Expressions-Fenster mit
@@ -59,6 +61,7 @@ void main(void)
     unsigned char useTestVals = 0;
     unsigned int  tele[COM_TX_VAL_COUNT];
     unsigned char i;
+    unsigned char displayCount = 0;
 
     halInit();              // ... startet TB0.1 -> ADC12 -> DMA
 
@@ -119,15 +122,19 @@ void main(void)
             }
         }
 
-        /* 3. anzeigen */
-        showNumber(sens.uBatMv, 1);
-        driverLCDWriteText(driverSensorsBatteryLow() ? "LOW" : "   ", 3, 1, 100);
-        showNumber(sens.tofLeft, 2);
-        showNumber(sens.tofMid, 3);
-        showNumber(sens.tofRight, 4);
-        showNumber(sens.ir1, 5);
-        showNumber(sens.ir2, 6);
-        showNumber(sens.ir3, 7);
+        /* 3. anzeigen - nicht bei jedem Durchlauf, damit man die Zahlen lesen kann */
+        if (++displayCount >= DISPLAY_EVERY)
+        {
+            displayCount = 0;
+            showNumber(sens.uBatMv, 1);
+            driverLCDWriteText(driverSensorsBatteryLow() ? "LOW" : "   ", 3, 1, 100);
+            showNumber(sens.tofLeft, 2);
+            showNumber(sens.tofMid, 3);
+            showNumber(sens.tofRight, 4);
+            showNumber(sens.ir1, 5);
+            showNumber(sens.ir2, 6);
+            showNumber(sens.ir3, 7);
+        }
 
         /* 4. senden */
         if (useTestVals)
