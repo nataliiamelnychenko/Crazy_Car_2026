@@ -1,6 +1,7 @@
 #include "driverSensors.h"
 #include "halTimerA0.h"
 #include "halADC12.h"
+#include "driverTof.h"
 
 void driverSensorsInit(void)
 {
@@ -55,4 +56,42 @@ unsigned int driverSensorsGetBatteryMv(void)
 unsigned char driverSensorsBatteryLow(void)
 {
     return (driverSensorsGetBatteryMv() < VBAT_WARN_MV) ? 1 : 0;
+}
+
+
+// ##### Einheit 7: IR-Abstand (vorgegeben) #####
+
+unsigned int driverSensorsGetRaw(unsigned char channel)
+{
+    return halADC12GetValue(channel);
+}
+
+unsigned int driverSensorsIrToMm(unsigned char channel)
+{
+    if (channel > ADC_CH_IR3) return 0;     // nur IR1 .. IR3
+    return irLut[channel][halADC12GetValue(channel) >> LUT_SHIFT];
+}
+
+
+// ##### Einheit 7: alle Messwerte (vorgegeben) #####
+
+static SensorData sensData;     // bleibt zwischen den Aufrufen erhalten
+
+SensorData driverSensorsFetch(void)
+{
+    sensData.ir1    = driverSensorsIrToMm(ADC_CH_IR1);
+    sensData.ir2    = driverSensorsIrToMm(ADC_CH_IR2);
+    sensData.ir3    = driverSensorsIrToMm(ADC_CH_IR3);
+    sensData.uBatMv = driverSensorsGetBatteryMv();
+    sensData.speed  = (unsigned int)driverSensorsGetSpeed();   // unser Name aus Einheit 4
+
+    // ToF: schreibt nur bei gueltigem Wert (Rueckgabe 0),
+    // sonst bleibt der letzte gueltige Wert in sensData stehen.
+    // Ergaenzung: ein Sensor, der bei der Adressvergabe ausgefallen ist
+    // (driverTofGetStatus() = 1), wird nicht gefragt - spart Buszeit.
+    if (!driverTofGetStatus(TOF_LEFT))  driverTofGetDistance(TOF_ADDR_LEFT,  &sensData.tofLeft);
+    if (!driverTofGetStatus(TOF_MID))   driverTofGetDistance(TOF_ADDR_MID,   &sensData.tofMid);
+    if (!driverTofGetStatus(TOF_RIGHT)) driverTofGetDistance(TOF_ADDR_RIGHT, &sensData.tofRight);
+
+    return sensData;            // Kopie fuer den Aufrufer
 }

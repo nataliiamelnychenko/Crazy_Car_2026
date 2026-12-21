@@ -24,10 +24,10 @@
  *   cmd 1  Lenkung setzen, value = -100 .. +100
  *   cmd 2  Telemetrie umschalten: 1 = fester Testsatz, 0 = Messwerte
  *
- * Telemetrie (Frame zum PC, 4 Werte):
- *   Wert 0  ToF links  in mm
- *   Wert 1  ToF Mitte  in mm
- *   Wert 2  ToF rechts in mm
+ * Telemetrie (Frame zum PC, 4 Werte) - wie im Kapitel 7 vorgegeben:
+ *   Wert 0  IR1 (A0, rechts) in mm
+ *   Wert 1  IR2 (A1, links)  in mm
+ *   Wert 2  IR3 (A2, vorne)  in mm
  *   Wert 3  Batteriespannung in mV
  */
 #define CMD_STEERING    1
@@ -40,11 +40,8 @@
  * Global (nicht lokal in main), damit sie im CCS-Expressions-Fenster mit
  * "Continuous Refresh" bei laufendem Programm sichtbar sind.
  */
-unsigned int  tofDistLeft  = 0;     // mm, nur bei Rueckgabe 0 aktualisiert
-unsigned int  tofDistMid   = 0;
-unsigned int  tofDistRight = 0;
-unsigned int  tofIdLeft, tofIdMid, tofIdRight;      // Lebenszeichen: muss TOF_SENSOR_ID sein
-unsigned int  batteryMv    = 0;
+SensorData    sens;                                 // Einheit 7: alle Messwerte, nur noch hieraus lesen
+unsigned int  tofIdLeft, tofIdMid, tofIdRight;      // Lebenszeichen: muss TOF_SENSOR_ID (0xEACC) sein
 
 static const char blank[] = "     ";
 
@@ -52,20 +49,6 @@ static void showNumber(unsigned int value, unsigned char page)
 {
     driverLCDWriteText(blank, sizeof(blank) - 1, page, VALUE_COL);
     driverLCDWriteUInt(value, page, VALUE_COL);
-}
-
-/* Rueckgabewert von driverTofGetDistance() auswerten:
-   0 = neuer gueltiger Wert -> uebernehmen
-   1 = noch nicht fertig    -> alten Wert behalten
-   2 = ungueltig            -> alten Wert behalten, NICHT ueberschreiben */
-static void updateTof(unsigned char addr, unsigned int *dist)
-{
-    unsigned int fresh;
-
-    if (driverTofGetDistance(addr, &fresh) == 0)
-    {
-        *dist = fresh;
-    }
 }
 
 void main(void)
@@ -86,6 +69,8 @@ void main(void)
 
     driverInit();           // ... LCD, Com, ToF-Adressvergabe
 
+    P8OUT |= LCD_BL;        // Hintergrundbeleuchtung dauerhaft an (das Blinken aus Einheit 3 ist weg)
+
     // Lebenszeichen der ToF-Sensoren einmal abfragen (im Debugger ansehen)
     driverTofGetSensorId(TOF_ADDR_LEFT,  &tofIdLeft);
     driverTofGetSensorId(TOF_ADDR_MID,   &tofIdMid);
@@ -97,9 +82,9 @@ void main(void)
     driverLCDWriteText("ToF  L", 6, 2, 0);
     driverLCDWriteText("ToF  M", 6, 3, 0);
     driverLCDWriteText("ToF  R", 6, 4, 0);
-    driverLCDWriteText("Sharp R", 7, 5, 0);
-    driverLCDWriteText("Sharp L", 7, 6, 0);
-    driverLCDWriteText("Sharp F", 7, 7, 0);
+    driverLCDWriteText("IR R mm", 7, 5, 0);
+    driverLCDWriteText("IR L mm", 7, 6, 0);
+    driverLCDWriteText("IR F mm", 7, 7, 0);
 
     // Sensoren, die bei der Adressvergabe ausgefallen sind, kennzeichnen
     if (driverTofGetStatus(TOF_LEFT))  driverLCDWriteText("ERR", 3, 2, 100);
@@ -108,11 +93,14 @@ void main(void)
 
     while (1)
     {
-        /* 1. Messwerte holen - der ADC laeuft per DMA im Hintergrund */
-        if (!driverTofGetStatus(TOF_LEFT))  updateTof(TOF_ADDR_LEFT,  &tofDistLeft);
-        if (!driverTofGetStatus(TOF_MID))   updateTof(TOF_ADDR_MID,   &tofDistMid);
-        if (!driverTofGetStatus(TOF_RIGHT)) updateTof(TOF_ADDR_RIGHT, &tofDistRight);
-        batteryMv = driverSensorsGetBatteryMv();
+        /* 1. Messwerte holen - ab hier nur noch sens verwenden */
+#if MEAS_POINT == 2
+        MEAS_PIN_HIGH;      // Analog Discovery: Pulsbreite = Abfragedauer
+#endif
+        sens = driverSensorsFetch();
+#if MEAS_POINT == 2
+        MEAS_PIN_LOW;
+#endif
 
         /* 2. Kommandos vom PC */
         if (driverComReceive(&cmd, &val))
@@ -132,14 +120,14 @@ void main(void)
         }
 
         /* 3. anzeigen */
-        showNumber(batteryMv, 1);
+        showNumber(sens.uBatMv, 1);
         driverLCDWriteText(driverSensorsBatteryLow() ? "LOW" : "   ", 3, 1, 100);
-        showNumber(tofDistLeft, 2);
-        showNumber(tofDistMid, 3);
-        showNumber(tofDistRight, 4);
-        showNumber(halADC12GetValue(ADC_CH_DIST_RIGHT), 5);     // Sharp: nur Rohwert,
-        showNumber(halADC12GetValue(ADC_CH_DIST_LEFT), 6);      // keine Formel moeglich
-        showNumber(halADC12GetValue(ADC_CH_DIST_FRONT), 7);
+        showNumber(sens.tofLeft, 2);
+        showNumber(sens.tofMid, 3);
+        showNumber(sens.tofRight, 4);
+        showNumber(sens.ir1, 5);
+        showNumber(sens.ir2, 6);
+        showNumber(sens.ir3, 7);
 
         /* 4. senden */
         if (useTestVals)
@@ -148,13 +136,13 @@ void main(void)
         }
         else
         {
-            tele[0] = tofDistLeft;
-            tele[1] = tofDistMid;
-            tele[2] = tofDistRight;
-            tele[3] = batteryMv;
+            tele[0] = sens.ir1;
+            tele[1] = sens.ir2;
+            tele[2] = sens.ir3;
+            tele[3] = sens.uBatMv;
         }
         driverComSend(tele);
 
-        delayMsBlocked(100);
+        delayMsBlocked(FETCH_PERIOD_MS);    // 17 ms - plus die Laufzeit der Schleife selbst!
     }
 }

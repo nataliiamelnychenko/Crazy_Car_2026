@@ -19,13 +19,8 @@
 #define TIMERB0_DIVIDER         64UL                                // ID_3 (/8) * TBIDEX_7 (/8)
 #define TIMERB0_CLK_FREQU       (SMCLK_FREQU / TIMERB0_DIVIDER)     // 39062 Hz
 #define ADC_TRIGGER_FREQU       120UL                               // Hz
-#define TimerB0SetDesTime       ((TIMERB0_CLK_FREQU / ADC_TRIGGER_FREQU) - 1)   // 324
-#define TimerB0TriggerCCR1      10                                  // kleiner Wert, < TB0CCR0
-
-// Hintergrundbeleuchtung blinkt weiter mit 2 Hz wie in Einheit 3:
-// 120 Hz ISR / 30 = 4 Umschaltungen je Sekunde = 2 Hz Blinken
-#define BACKLIGHT_FREQU         2
-#define BACKLIGHT_ISR_DIVIDER   (ADC_TRIGGER_FREQU / (2 * BACKLIGHT_FREQU))      // 30
+#define TB0_ADC_CCR0            ((TIMERB0_CLK_FREQU / ADC_TRIGGER_FREQU) - 1)   // 324 -> 120,2 Hz
+#define TB0_ADC_CCR1            1                                   // eine Flanke kurz nach Periodenbeginn, < TB0CCR0
 
 // Feldmasken (fuer testHalTimerB0)
 #ifndef TBSSEL

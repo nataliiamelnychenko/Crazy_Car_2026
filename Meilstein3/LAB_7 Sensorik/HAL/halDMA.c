@@ -11,6 +11,7 @@
 #include <msp430.h>
 #include "halADC12.h"
 #include "halDMA.h"
+#include "halGPIO.h"
 
 extern volatile ADC12Com sensor_Data;
 
@@ -54,6 +55,10 @@ __interrupt void DMAISR(void)
 {
     unsigned char i;
 
+#if MEAS_POINT == 1
+    MEAS_PIN_HIGH;                          // Messpin: Beginn der ISR
+#endif
+
     // gleitender Mittelwert ueber zwei Messungen:
     // neuer Wert = (alter Wert + frischer Wert) / 2
     for (i = 0; i < DMA_BLOCK_SIZE; i++)
@@ -75,4 +80,8 @@ __interrupt void DMAISR(void)
     ADC12CTL0 |=  ADC12ENC;
 
     DMA0CTL &= ~DMAIFG;                     // Flag quittieren
+
+#if MEAS_POINT == 1
+    MEAS_PIN_LOW;                           // Messpin: Ende der ISR
+#endif
 }

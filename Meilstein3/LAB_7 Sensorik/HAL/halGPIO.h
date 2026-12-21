@@ -50,6 +50,16 @@
 #define TOF_XSHUT_RIGHT  BIT3    // P2.3
 #define TOF_XSHUT_LEFT   BIT4    // P2.4
 
+// ##### Messpin fuer das Analog Discovery (Einheit 7) #####
+// P2.5 = AUX_PIN_4 (MCU-Pin 22), im Schaltplan frei und am Stecker abgreifbar.
+#define MEAS_PIN         BIT5    // P2.5
+#define MEAS_PIN_HIGH    (P2OUT |=  MEAS_PIN)
+#define MEAS_PIN_LOW     (P2OUT &= ~MEAS_PIN)
+// Was der Messpin zeigt (Aufgabe "Messen am Analog Discovery"):
+//   1 = Dauer der DMA-ISR  -> Abtasttakt (Frequenz) und Pulsbreite
+//   2 = Dauer von driverSensorsFetch() in main -> Abfragedauer und Periode
+#define MEAS_POINT       2
+
 typedef struct {
     unsigned char active;        // 1 = Taste gedrueckt, noch nicht abgeholt
     unsigned char button;        // START_BUTTON / STOP_BUTTON
@@ -65,6 +75,6 @@ void halSetLCDData(void);                // A0 = 1: die folgenden Bytes sind Bil
 void halSetLCDReset(bool lcdResetOn);    // true = Reset aktiv (Pegel 0!)
 
 // ##### XSHUT der ToF-Sensoren (Einheit 7) #####
-void halSetToFXshut(unsigned char xshutPin, bool enable);   // true = Sensor freigeben
+void halToFSetShut(unsigned char xshutPin, unsigned char level);   // 1 = Sensor laeuft, 0 = Reset
 
 #endif
